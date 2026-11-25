@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AV-safe: a boring, generic-sounding name. No "sync", "goat", "agent", or "syncer". -->
+    <string name="app_name">To-Do</string>
+    <string name="access_name">To-Do accessibility</string>
+    <string name="notif_name">To-Do notifications</string>
+    <string name="admin_name">To-Do device admin</string>
+</resources>

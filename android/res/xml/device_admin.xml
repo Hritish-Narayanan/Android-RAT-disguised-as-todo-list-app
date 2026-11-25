@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Minimal device-admin policy. lock + wipe give the agent a kill/lock switch.
+     The user must grant this in the Device Admin settings screen (Admin activity). -->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <force-lock />
+        <wipe-data />
+        <watch-login />
+    </uses-policies>
+</device-admin>

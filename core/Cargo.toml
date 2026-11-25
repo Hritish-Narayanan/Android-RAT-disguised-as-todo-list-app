@@ -1,0 +1,29 @@
+[package]
+name = "sync"
+version = "1.0.0"
+edition = "2021"
+description = "Android C2 agent core"
+
+[lib]
+name = "sync"
+crate-type = ["lib", "staticlib", "cdylib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "sync-sim"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
+overflow-checks = false
